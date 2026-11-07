@@ -1,0 +1,47 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.ow2.asm:asm:9.7'
+}
+
+group = 'team.rainfall.finality'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+gradlePlugin {
+    plugins {
+        finality {
+            id = 'team.rainfall.finality.gradle'
+            implementationClass = 'team.rainfall.finality.gradle.FinalityGradlePlugin'
+            displayName = 'Finality Gradle Plugin'
+            description = 'Packages Gradle projects as Finality plugin JARs.'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// The quick-start project consumes this plugin as a standalone JAR.
+jar {
+    from(configurations.runtimeClasspath.collect { zipTree(it) }) {
+        include 'org/objectweb/asm/**'
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
