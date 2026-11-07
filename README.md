@@ -1,46 +1,25 @@
 # Finality Gradle Plugin
 
-`finality-gradle` packages a JVM Gradle project into a standard `.jar` consumed by Finality Loader.
+## Purpose
 
-## Apply
+This project is a Gradle plugin that packages a JVM project into a standard
+plugin JAR consumable by Finality Loader. It generates `manifest.json` and
+`patch.json`, and automatically discovers classes annotated with
+`team.rainfall.lumipatch.Mixin`.
 
-```groovy
-plugins {
-    id 'java'
-    id 'team.rainfall.finality.gradle'
-}
+## Build
 
-finality {
-    name = 'Example Plugin'
-    id = 'example'
-    version = '1.0.0'
-    description = 'An example plugin'
-    mainClass = 'com.example.ExamplePlugin'
-    // Explicit entries are optional; @Mixin classes are discovered automatically.
-    mixins = ['com.example.LegacyMixin']
-    strategy = 'eject'
-}
+From this directory, run:
+
+```sh
+./gradlew build
 ```
 
-Run `./gradlew packagePlugin`. The archive is written to
-`build/plugins/example-1.0.0.jar` and contains the compiled plugin classes together
-with `manifest.json` and `patch.json` at the JAR root.
+The artifact is written to `build/libs/finality-gradle-1.0.0.jar`. Other
+projects can place this JAR in their `libs/` directory and reference it with
+`classpath files('libs/finality-gradle-1.0.0.jar')`.
 
-## Patch metadata
+## License
 
-`packagePlugin` generates `patch.json` from `finality.mixins` and all compiled
-classes annotated with `team.rainfall.lumipatch.Mixin`. Entries are merged and
-deduplicated. To provide a custom patch document, add
-`src/main/resources/patch.json`; the loader reads this document from the JAR root.
-
-## Conflict strategy
-
-`finality.strategy` is written to `manifest.json` and accepts:
-
-- `warn-only`: log a conflict and load the plugin normally.
-- `crash`: abort the launch when a matching conflict is found.
-- `eject`: skip the plugin declaring the conflict and continue loading other plugins.
-
-The default is `eject`. The strategy applies to both dependencies and conflicts.
-Targets continue to use the existing `finality.dependencies` and
-`finality.conflicts` lists of plugin ids or version requirements.
+This project is licensed under the GNU Lesser General Public License v3.0
+(LGPLv3). See [LICENSE](LICENSE).
