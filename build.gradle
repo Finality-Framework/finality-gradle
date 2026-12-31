@@ -35,7 +35,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// The quick-start project consumes this plugin as a standalone JAR.
+// Keep the plugin JAR self-contained for consumers using a file dependency.
 jar {
     from(configurations.runtimeClasspath.collect { zipTree(it) }) {
         include 'org/objectweb/asm/**'
